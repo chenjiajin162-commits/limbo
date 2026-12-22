@@ -88,4 +88,39 @@
         <item>directsync</item>
         <item>unsafe</item>
     </string-array>
+
+    <string-array name="themeModeLabels">
+        <item>System Default</item>
+        <item>Light</item>
+        <item>Dark</item>
+    </string-array>
+    <string-array name="themeModeValues">
+        <item>system</item>
+        <item>light</item>
+        <item>dark</item>
+    </string-array>
+
+    <string-array name="displayScaleLabels">
+        <item>Fit Screen (Keep Aspect Ratio)</item>
+        <item>Stretch to Fill</item>
+        <item>1:1 Native Pixels</item>
+    </string-array>
+    <string-array name="displayScaleValues">
+        <item>fit</item>
+        <item>stretch</item>
+        <item>native</item>
+    </string-array>
+
+    <string-array name="trackpadSensitivityLabels">
+        <item>0.5x (Slow / Precision)</item>
+        <item>1.0x (Default)</item>
+        <item>1.5x (Fast)</item>
+        <item>2.0x (Very Fast)</item>
+    </string-array>
+    <string-array name="trackpadSensitivityValues">
+        <item>50</item>
+        <item>100</item>
+        <item>150</item>
+        <item>200</item>
+    </string-array>
 </resources>

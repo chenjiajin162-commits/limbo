@@ -181,23 +181,68 @@ public class FileUtils {
         return contents;
     }
 
+    public static String getDisplayNameFromUri(Context context, Uri uri) {
+        if (context == null || uri == null)
+            return null;
+        try {
+            DocumentFile doc = DocumentFile.fromSingleUri(context, uri);
+            if (doc != null && doc.getName() != null) {
+                return doc.getName();
+            }
+        } catch (Exception ignored) {
+        }
+        return getFilenameFromPath(uri.toString());
+    }
+
+    public static boolean isIsoFile(Context context, String path) {
+        if (path == null)
+            return false;
+        if (path.toLowerCase().endsWith(".iso"))
+            return true;
+        if (path.startsWith("content://") || path.startsWith("/content//")) {
+            try {
+                Uri uri = Uri.parse(decodeDocumentFilePath(path));
+                String name = getDisplayNameFromUri(context, uri);
+                return name != null && name.toLowerCase().endsWith(".iso");
+            } catch (Exception ignored) {
+            }
+        }
+        return false;
+    }
+
     public static boolean fileValid(String path) {
         if (path == null || path.equals(""))
             return true;
         if (path.startsWith("content://") || path.startsWith("/content/")) {
-            int fd = get_fd(path);
-            if (fd <= 0)
+            String npath = decodeDocumentFilePath(path);
+            ParcelFileDescriptor pfd = null;
+            try {
+                Uri uri = Uri.parse(npath);
+                String mode = isIsoFile(LimboApplication.getInstance(), path) ? "r" : "rw";
+                try {
+                    pfd = LimboApplication.getInstance().getContentResolver().openFileDescriptor(uri, mode);
+                } catch (Exception e) {
+                    if (!"r".equals(mode)) {
+                        pfd = LimboApplication.getInstance().getContentResolver().openFileDescriptor(uri, "r");
+                    }
+                }
+                return pfd != null;
+            } catch (Exception e) {
                 return false;
+            } finally {
+                if (pfd != null) {
+                    try {
+                        pfd.close();
+                    } catch (IOException ignored) {
+                    }
+                }
+            }
         } else {
             File file = new File(path);
-            file.setWritable(true);
             return file.exists();
         }
-        return true;
     }
 
-    //TODO: we should pass the modes from the backend and translate them
-    // instead of blindly using "rw". ie ISOs should be read only.
     public static int get_fd(String path) {
         synchronized (fdsLock) {
             int fd = 0;
@@ -207,13 +252,23 @@ public class FileUtils {
                 String npath = decodeDocumentFilePath(path);
                 try {
                     Uri uri = Uri.parse(npath);
-                    String mode = "rw";
-                    if (path.toLowerCase().endsWith(".iso"))
-                        mode = "r";
-                    ParcelFileDescriptor pfd = LimboApplication.getInstance().getContentResolver().openFileDescriptor(uri, mode);
-                    fd = pfd.getFd();
-                    fds.put(fd, new FileInfo(path, npath, pfd));
-                    Log.d(TAG, "Opening Content Uri: " + npath + ", FD: " + fd);
+                    String mode = isIsoFile(LimboApplication.getInstance(), path) ? "r" : "rw";
+                    ParcelFileDescriptor pfd = null;
+                    try {
+                        pfd = LimboApplication.getInstance().getContentResolver().openFileDescriptor(uri, mode);
+                    } catch (SecurityException | FileNotFoundException | IllegalArgumentException ex) {
+                        if (!"r".equals(mode)) {
+                            Log.w(TAG, "Falling back to read-only mode for URI: " + npath);
+                            pfd = LimboApplication.getInstance().getContentResolver().openFileDescriptor(uri, "r");
+                        } else {
+                            throw ex;
+                        }
+                    }
+                    if (pfd != null) {
+                        fd = pfd.getFd();
+                        fds.put(fd, new FileInfo(path, npath, pfd));
+                        Log.d(TAG, "Opening Content Uri: " + npath + ", FD: " + fd + ", mode: " + mode);
+                    }
                 } catch (Exception e) {
                     String msg = LimboApplication.getInstance().getString(R.string.CouldNotOpenDocFile) + " "
                             + FileUtils.getFullPathFromDocumentFilePath(npath)
@@ -227,7 +282,7 @@ public class FileUtils {
                     if (path.toLowerCase().endsWith(".iso"))
                         mode = ParcelFileDescriptor.MODE_READ_ONLY;
                     File file = new File(path);
-                    if (!file.exists())
+                    if (!file.exists() && mode == ParcelFileDescriptor.MODE_READ_WRITE)
                         file.createNewFile();
                     ParcelFileDescriptor pfd = ParcelFileDescriptor.open(file, mode);
                     fd = pfd.getFd();
@@ -534,26 +589,33 @@ public class FileUtils {
 
 
     public static String getFileUriFromIntent(Activity activity, Intent data, boolean write) {
-        if (data == null)
+        if (data == null || data.getData() == null)
             return null;
 
         Uri uri = data.getData();
-        DocumentFile pickedFile = DocumentFile.fromSingleUri(activity, uri);
         String file = uri.toString();
-        if (!file.contains("com.android.externalstorage.documents")) {
-            showFileNotSupported(activity);
-            return null;
+
+        // Take persistable URI permissions safely across all SAF providers
+        // (ExternalStorage, Downloads, MediaStore, USB/SD, etc.)
+        int grantedFlags = data.getFlags()
+                & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        int readFlag = Intent.FLAG_GRANT_READ_URI_PERMISSION;
+        int rwFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
+
+        try {
+            if (write && (grantedFlags & Intent.FLAG_GRANT_WRITE_URI_PERMISSION) != 0) {
+                activity.getContentResolver().takePersistableUriPermission(uri, rwFlags);
+            } else {
+                activity.getContentResolver().takePersistableUriPermission(uri, readFlag);
+            }
+        } catch (SecurityException e) {
+            Log.w(TAG, "Persistable RW permission failed, trying read-only: " + e.getMessage());
+            try {
+                activity.getContentResolver().takePersistableUriPermission(uri, readFlag);
+            } catch (SecurityException e2) {
+                Log.w(TAG, "Provider does not support persistable URI permissions: " + file);
+            }
         }
-        activity.grantUriPermission(activity.getPackageName(), uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        if (write)
-            activity.grantUriPermission(activity.getPackageName(), uri, Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-        activity.grantUriPermission(activity.getPackageName(), uri, Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-
-        int takeFlags = data.getFlags() & Intent.FLAG_GRANT_READ_URI_PERMISSION;
-        if (write)
-            takeFlags = takeFlags | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
-
-        activity.getContentResolver().takePersistableUriPermission(uri, takeFlags);
         return file;
     }
 

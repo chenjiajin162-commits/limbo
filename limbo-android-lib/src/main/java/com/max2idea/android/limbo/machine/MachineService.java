@@ -76,8 +76,10 @@ public class MachineService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent == null || intent.getAction() == null) {
+            return START_NOT_STICKY;
+        }
         final String action = intent.getAction();
-        final Bundle b = intent.getExtras();
 
         if (limboThread != null)
             return START_NOT_STICKY;
@@ -172,22 +174,38 @@ public class MachineService extends Service {
             Log.w(TAG, "No Machine selected");
             return;
         }
-        Intent intent = new Intent(service.getApplicationContext(), Config.clientClass);
-        PendingIntent pi = PendingIntent.getActivity(service.getApplicationContext(), 0, intent,
-                PendingIntent.FLAG_UPDATE_CURRENT);
+        Class<?> targetClass = Config.clientClass != null ? Config.clientClass : LimboActivity.class;
+        Intent intent = new Intent(service.getApplicationContext(), targetClass);
+        int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            piFlags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+        PendingIntent pi = PendingIntent.getActivity(service.getApplicationContext(), 0, intent, piFlags);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel chan = new NotificationChannel(Config.notificationChannelID, Config.notificationChannelName, NotificationManager.IMPORTANCE_NONE);
+            NotificationChannel chan = new NotificationChannel(Config.notificationChannelID,
+                    Config.notificationChannelName, NotificationManager.IMPORTANCE_LOW);
             NotificationManager notifService = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-            notifService.createNotificationChannel(chan);
+            if (notifService != null) {
+                notifService.createNotificationChannel(chan);
+            }
             builder = new NotificationCompat.Builder(service, Config.notificationChannelID);
-        } else
+        } else {
             builder = new NotificationCompat.Builder(service, "");
-        mNotification = builder.setContentIntent(pi).setContentTitle(getString(R.string.app_name)).setContentText(text)
+        }
+        mNotification = builder.setContentIntent(pi)
+                .setContentTitle(getString(R.string.app_name))
+                .setContentText(text)
                 .setSmallIcon(R.drawable.limbo)
-                .setLargeIcon(BitmapFactory.decodeResource(service.getResources(), R.drawable.limbo)).build();
+                .setLargeIcon(BitmapFactory.decodeResource(service.getResources(), R.drawable.limbo))
+                .setOngoing(true)
+                .build();
         mNotification.tickerText = text;
-        mNotification.flags |= Notification.FLAG_ONGOING_EVENT;
-        service.startForeground(notifID, mNotification);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            service.startForeground(notifID, mNotification,
+                    android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+        } else {
+            service.startForeground(notifID, mNotification);
+        }
     }
 
     public void updateServiceNotification(String text) {

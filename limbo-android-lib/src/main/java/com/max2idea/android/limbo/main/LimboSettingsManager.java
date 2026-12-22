@@ -1,54 +1,77 @@
-/*
-Copyright (C) Max Kastanas 2012
-
- * This program is free software; you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation; either version 2 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
- *
- */
 package com.max2idea.android.limbo.main;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.PackageInfo;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
-import android.preference.PreferenceActivity;
-import android.preference.PreferenceManager;
 import android.text.InputType;
 import android.text.method.HideReturnsTransformationMethod;
 import android.text.method.PasswordTransformationMethod;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.preference.Preference;
+import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.PreferenceManager;
+
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.limbo.emu.lib.R;
 import com.max2idea.android.limbo.network.NetworkUtils;
 import com.max2idea.android.limbo.toast.ToastUtils;
+import com.max2idea.android.limbo.ui.ThemeHelper;
 
 import java.util.HashSet;
 import java.util.Set;
 
-public class LimboSettingsManager extends PreferenceActivity {
+public class LimboSettingsManager extends AppCompatActivity {
     private static final String TAG = "LimboSettingsManager";
+
+    // Theme & UI
+    public static String getThemeMode(Context context) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        return prefs.getString("themeMode", "system");
+    }
+
+    public static boolean getDynamicColors(Context context) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        return prefs.getBoolean("dynamicColors", true);
+    }
+
+    public static String getDisplayScaleMode(Context context) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        return prefs.getString("displayScaleMode", "fit");
+    }
+
+    public static void setDisplayScaleMode(Context context, String mode) {
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit().putString("displayScaleMode", mode).apply();
+    }
+
+    public static boolean getShowFloatingOsd(Context context) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        return prefs.getBoolean("showFloatingOsd", true);
+    }
+
+    public static float getTrackpadSensitivity(Context context) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        try {
+            return Integer.parseInt(prefs.getString("trackpadSensitivity", "100")) / 100f;
+        } catch (NumberFormatException e) {
+            return 1.0f;
+        }
+    }
 
     // DNS server
     static String getDNSServer(Context context) {
@@ -57,17 +80,14 @@ public class LimboSettingsManager extends PreferenceActivity {
     }
 
     public static void setDNSServer(Context context, String dnsServer) {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        SharedPreferences.Editor edit = prefs.edit();
-        edit.putString("dnsServer", dnsServer);
-        edit.apply();
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit().putString("dnsServer", dnsServer).apply();
     }
 
     // Screen
     public static int getOrientationSetting(Context context) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        int orientation = Integer.parseInt(prefs.getString("orientationPref", "0"));
-        return orientation;
+        return Integer.parseInt(prefs.getString("orientationPref", "0"));
     }
 
     public static boolean getAlwaysShowMenuToolbar(Context activity) {
@@ -82,17 +102,15 @@ public class LimboSettingsManager extends PreferenceActivity {
 
     // updates
     public static boolean getPromptUpdateVersion(Context context) {
-        if(!Config.enableSoftwareUpdates)
+        if (!Config.enableSoftwareUpdates)
             return false;
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         return prefs.getBoolean("updateVersionPrompt", Config.defaultCheckNewVersion);
     }
 
     public static void setPromptUpdateVersion(Context context, boolean value) {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        SharedPreferences.Editor edit = prefs.edit();
-        edit.putBoolean("updateVersionPrompt", value);
-        edit.apply();
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit().putBoolean("updateVersionPrompt", value).apply();
     }
 
     // advanced
@@ -113,10 +131,8 @@ public class LimboSettingsManager extends PreferenceActivity {
     }
 
     public static void setLastDir(Context context, String imagesPath) {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        SharedPreferences.Editor edit = prefs.edit();
-        edit.putString("lastDir", imagesPath);
-        edit.apply();
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit().putString("lastDir", imagesPath).apply();
     }
 
     public static String getImagesDir(Context context) {
@@ -125,10 +141,8 @@ public class LimboSettingsManager extends PreferenceActivity {
     }
 
     public static void setImagesDir(Context context, String imagesPath) {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        SharedPreferences.Editor edit = prefs.edit();
-        edit.putString("imagesDir", imagesPath);
-        edit.apply();
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit().putString("imagesDir", imagesPath).apply();
     }
 
     public static String getExportDir(Context context) {
@@ -137,10 +151,8 @@ public class LimboSettingsManager extends PreferenceActivity {
     }
 
     public static void setExportDir(Context context, String imagesPath) {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        SharedPreferences.Editor edit = prefs.edit();
-        edit.putString("exportDir", imagesPath);
-        edit.apply();
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit().putString("exportDir", imagesPath).apply();
     }
 
     public static String getSharedDir(Context context) {
@@ -150,10 +162,8 @@ public class LimboSettingsManager extends PreferenceActivity {
     }
 
     public static void setSharedDir(Context context, String lastDir) {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        SharedPreferences.Editor edit = prefs.edit();
-        edit.putString("sharedDir", lastDir);
-        edit.apply();
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit().putString("sharedDir", lastDir).apply();
     }
 
     // exit code
@@ -162,14 +172,10 @@ public class LimboSettingsManager extends PreferenceActivity {
         return prefs.getInt("exitCode", Config.EXIT_SUCCESS);
     }
 
-    //XXX: we need to make sure this gets written to preferences right before we call System.exit()
-    // so we need to use commit instead of apply
     @SuppressLint("ApplySharedPref")
     public static void setExitCode(Context context, int exitCode) {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        SharedPreferences.Editor edit = prefs.edit();
-        edit.putInt("exitCode", exitCode);
-        edit.commit();
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit().putInt("exitCode", exitCode).commit();
     }
 
     public static boolean isFirstLaunch(Context context) {
@@ -178,30 +184,24 @@ public class LimboSettingsManager extends PreferenceActivity {
     }
 
     public static void setFirstLaunch(Context context) {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        SharedPreferences.Editor edit = prefs.edit();
-        edit.putBoolean("firstTime" + LimboApplication.getLimboVersionString(), false);
-        edit.apply();
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit().putBoolean("firstTime" + LimboApplication.getLimboVersionString(), false).apply();
     }
 
     // Key Mapper
     public static Set<String> getKeyMappers(Context context) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        Set<String> set = new HashSet<>();
-        return prefs.getStringSet("keyMappers", set);
+        return prefs.getStringSet("keyMappers", new HashSet<>());
     }
 
     public static void setKeyMappers(Context context, Set<String> keyMappers) {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        SharedPreferences.Editor edit = prefs.edit();
-        edit.putStringSet("keyMappers", keyMappers);
-        edit.apply();
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit().putStringSet("keyMappers", keyMappers).apply();
     }
 
     public static int getKeyMapperSize(Context context) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        String sizeStr = prefs.getString("keyMapperSize", "3");
-        return Integer.parseInt(sizeStr);
+        return Integer.parseInt(prefs.getString("keyMapperSize", "3"));
     }
 
     // VNC
@@ -216,10 +216,8 @@ public class LimboSettingsManager extends PreferenceActivity {
     }
 
     public static void setVNCPass(Context context, String value) {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        SharedPreferences.Editor edit = prefs.edit();
-        edit.putString("vncPass", value);
-        edit.apply();
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit().putString("vncPass", value).apply();
     }
 
     public static boolean getEnableExternalVNC(Context context) {
@@ -245,14 +243,12 @@ public class LimboSettingsManager extends PreferenceActivity {
 
     public static int getKeyPressDelay(Context context) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        String sizeStr = prefs.getString("keyPressDelay", "100");
-        return Integer.parseInt(sizeStr);
+        return Integer.parseInt(prefs.getString("keyPressDelay", "100"));
     }
 
     public static int getMouseButtonDelay(Context context) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        String sizeStr = prefs.getString("mouseButtonDelay", "100");
-        return Integer.parseInt(sizeStr);
+        return Integer.parseInt(prefs.getString("mouseButtonDelay", "100"));
     }
 
     public static boolean getEnableAaudio(Context activity) {
@@ -265,124 +261,6 @@ public class LimboSettingsManager extends PreferenceActivity {
         return prefs.getString("diskCachePref", context.getString(R.string.Default));
     }
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        Intent data = new Intent();
-        setResult(Config.SETTINGS_RETURN_CODE, data);
-        addPrefs();
-        getPreferenceManager().findPreference("enableVNCPassword").setOnPreferenceChangeListener(
-                new android.preference.Preference.OnPreferenceChangeListener() {
-                    @Override
-                    public boolean onPreferenceChange(android.preference.Preference preference, Object newValue) {
-                        if ((boolean) newValue)
-                            promptVNCPass(LimboSettingsManager.this);
-                        return true;
-                    }
-                });
-        getPreferenceManager().findPreference("vncPass").setOnPreferenceClickListener(
-                new android.preference.Preference.OnPreferenceClickListener() {
-                    @Override
-                    public boolean onPreferenceClick(android.preference.Preference preference) {
-                        promptVNCPass(LimboSettingsManager.this);
-                        return true;
-                    }
-                });
-
-    }
-
-    public void addPrefs() {
-        addPreferencesFromResource(R.xml.settings);
-        if(Config.enableSoftwareUpdates)
-            addPreferencesFromResource(R.xml.software_updates);
-        if(Config.enableImmersiveMode)
-            addPreferencesFromResource(R.xml.immersive);
-        if (Build.VERSION.SDK_INT >= 26)
-            addPreferencesFromResource(R.xml.aaudio);
-    }
-
-    public void promptVNCPass(final Activity activity) {
-        final AlertDialog alertDialog;
-        alertDialog = new AlertDialog.Builder(activity).create();
-        alertDialog.setTitle(getString(R.string.VNCPassword));
-
-        TextView textView = new TextView(activity);
-        textView.setVisibility(View.VISIBLE);
-        textView.setPadding(20, 20, 20, 20);
-        textView.setText(getString(R.string.vncServer) + ": " + NetworkUtils.getVNCAddress(activity)
-                + ":" + Config.defaultVNCPort + "\n" + getString(R.string.externalVNCWarning));
-
-        final EditText passwdView = new EditText(activity);
-        passwdView.setInputType(InputType.TYPE_CLASS_TEXT |
-                InputType.TYPE_TEXT_VARIATION_PASSWORD | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        passwdView.setSelection(passwdView.getText().length());
-        passwdView.setHint(R.string.Password);
-        passwdView.setEnabled(true);
-        passwdView.setVisibility(View.VISIBLE);
-        passwdView.setSingleLine();
-
-        LinearLayout mLayout = new LinearLayout(this);
-        mLayout.setPadding(20, 20, 20, 20);
-        mLayout.setOrientation(LinearLayout.VERTICAL);
-
-        LinearLayout.LayoutParams textViewParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        mLayout.addView(textView, textViewParams);
-
-        LinearLayout.LayoutParams passwordViewParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        mLayout.addView(passwdView, passwordViewParams);
-
-        alertDialog.setView(mLayout);
-        passwdView.setTag(false);
-        passwdView.setTransformationMethod(new PasswordTransformationMethod());
-        passwdView.setSelection(passwdView.getText().length());
-
-        alertDialog.setButton(DialogInterface.BUTTON_POSITIVE, getString(android.R.string.ok), new DialogInterface.OnClickListener() {
-            public void onClick(DialogInterface dialog, int which) {
-                if (passwdView.getText().toString().trim().equals("")) {
-                    ToastUtils.toastShort(getApplicationContext(), getString(R.string.passwordCannotBeEmpty));
-                } else {
-                    LimboSettingsManager.setVNCPass(activity, passwdView.getText().toString());
-                }
-            }
-        });
-        alertDialog.setButton(DialogInterface.BUTTON_NEGATIVE, getString(R.string.Cancel), new DialogInterface.OnClickListener() {
-            public void onClick(DialogInterface dialog, int which) {
-                LimboSettingsManager.setVNCPass(activity, null);
-            }
-        });
-
-
-        alertDialog.setOnCancelListener(new DialogInterface.OnCancelListener() {
-            @Override
-            public void onCancel(DialogInterface dialog) {
-                LimboSettingsManager.setVNCPass(activity, null);
-            }
-        });
-        alertDialog.show();
-
-        try {
-            Button passwordButton = alertDialog.getButton(AlertDialog.BUTTON_NEUTRAL);
-            passwordButton.setVisibility(View.VISIBLE);
-            passwordButton.setBackgroundResource(android.R.drawable.ic_menu_view);
-            passwordButton.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View view) {
-                    if ((boolean) passwdView.getTag()) {
-                        passwdView.setTransformationMethod(new PasswordTransformationMethod());
-                    } else
-                        passwdView.setTransformationMethod(new HideReturnsTransformationMethod());
-                    passwdView.setTag(!(boolean) passwdView.getTag());
-                    passwdView.setSelection(passwdView.getText().length());
-                }
-            });
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
-    }
-
-
     public static boolean getPreventMouseOutOfBounds(Context context) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         return prefs.getBoolean("preventMouseOutOfBounds", false);
@@ -393,4 +271,139 @@ public class LimboSettingsManager extends PreferenceActivity {
         return prefs.getBoolean("ignoreBreakpointInvalidation", false);
     }
 
+    @Override
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        Intent data = new Intent();
+        setResult(Config.SETTINGS_RETURN_CODE, data);
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+
+        MaterialToolbar toolbar = new MaterialToolbar(this);
+        toolbar.setTitle(R.string.Settings);
+        root.addView(toolbar, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        android.widget.FrameLayout container = new android.widget.FrameLayout(this);
+        container.setId(View.generateViewId());
+        root.addView(container, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                0, 1f));
+
+        setContentView(root);
+        setSupportActionBar(toolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
+
+        if (savedInstanceState == null) {
+            getSupportFragmentManager()
+                    .beginTransaction()
+                    .replace(container.getId(), new LimboSettingsFragment())
+                    .commit();
+        }
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            finish();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    public static class LimboSettingsFragment extends PreferenceFragmentCompat {
+        @Override
+        public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
+            addPreferencesFromResource(R.xml.settings);
+            if (Config.enableSoftwareUpdates)
+                addPreferencesFromResource(R.xml.software_updates);
+            if (Config.enableImmersiveMode)
+                addPreferencesFromResource(R.xml.immersive);
+            if (Build.VERSION.SDK_INT >= 26)
+                addPreferencesFromResource(R.xml.aaudio);
+
+            Preference themePref = findPreference("themeMode");
+            if (themePref != null) {
+                themePref.setOnPreferenceChangeListener((preference, newValue) -> {
+                    requireActivity().runOnUiThread(() -> {
+                        PreferenceManager.getDefaultSharedPreferences(requireContext())
+                                .edit().putString("themeMode", String.valueOf(newValue)).apply();
+                        ThemeHelper.applyNightMode(requireContext());
+                    });
+                    return true;
+                });
+            }
+
+            Preference enableVncPass = findPreference("enableVNCPassword");
+            if (enableVncPass != null) {
+                enableVncPass.setOnPreferenceChangeListener((preference, newValue) -> {
+                    if (Boolean.TRUE.equals(newValue)) {
+                        promptVNCPass(requireActivity());
+                    }
+                    return true;
+                });
+            }
+
+            Preference vncPass = findPreference("vncPass");
+            if (vncPass != null) {
+                vncPass.setOnPreferenceClickListener(preference -> {
+                    promptVNCPass(requireActivity());
+                    return true;
+                });
+            }
+        }
+    }
+
+    public static void promptVNCPass(final Activity activity) {
+        TextView textView = new TextView(activity);
+        textView.setPadding(24, 16, 24, 16);
+        textView.setText(activity.getString(R.string.vncServer) + ": " + NetworkUtils.getVNCAddress(activity)
+                + ":" + Config.defaultVNCPort + "\n" + activity.getString(R.string.externalVNCWarning));
+
+        final EditText passwdView = new EditText(activity);
+        passwdView.setInputType(InputType.TYPE_CLASS_TEXT |
+                InputType.TYPE_TEXT_VARIATION_PASSWORD | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        passwdView.setHint(R.string.Password);
+        passwdView.setSingleLine();
+        passwdView.setTag(false);
+        passwdView.setTransformationMethod(new PasswordTransformationMethod());
+
+        LinearLayout mLayout = new LinearLayout(activity);
+        mLayout.setPadding(32, 16, 32, 16);
+        mLayout.setOrientation(LinearLayout.VERTICAL);
+        mLayout.addView(textView);
+        mLayout.addView(passwdView);
+
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.VNCPassword)
+                .setView(mLayout)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    if (passwdView.getText().toString().trim().isEmpty()) {
+                        ToastUtils.toastShort(activity.getApplicationContext(), activity.getString(R.string.passwordCannotBeEmpty));
+                    } else {
+                        setVNCPass(activity, passwdView.getText().toString());
+                    }
+                })
+                .setNegativeButton(R.string.Cancel, (d, w) -> setVNCPass(activity, null))
+                .setNeutralButton("Show", null)
+                .setOnCancelListener(d -> setVNCPass(activity, null))
+                .create();
+        dialog.show();
+
+        Button showBtn = dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEUTRAL);
+        if (showBtn != null) {
+            showBtn.setOnClickListener(v -> {
+                boolean shown = Boolean.TRUE.equals(passwdView.getTag());
+                passwdView.setTransformationMethod(shown
+                        ? new PasswordTransformationMethod()
+                        : new HideReturnsTransformationMethod());
+                passwdView.setTag(!shown);
+                passwdView.setSelection(passwdView.getText().length());
+            });
+        }
+    }
 }

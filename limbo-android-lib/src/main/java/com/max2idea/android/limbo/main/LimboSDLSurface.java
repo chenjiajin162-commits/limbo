@@ -84,8 +84,44 @@ public class LimboSDLSurface extends SDLActivity.ExSDLSurface
         }).start();
     }
 
+    private float twoFingerStartY = 0;
+    private long twoFingerDownTime = 0;
+    private boolean twoFingerMoved = false;
+
     public boolean onTouchProcess(View v, MotionEvent event) {
         int action = event.getActionMasked();
+        int pointerCount = event.getPointerCount();
+
+        // Two-finger gestures: tap = right click, vertical drag = scroll wheel
+        if (pointerCount == 2) {
+            if (action == MotionEvent.ACTION_POINTER_DOWN) {
+                twoFingerDownTime = System.currentTimeMillis();
+                twoFingerStartY = (event.getY(0) + event.getY(1)) / 2f;
+                twoFingerMoved = false;
+                return true;
+            } else if (action == MotionEvent.ACTION_MOVE) {
+                float curY = (event.getY(0) + event.getY(1)) / 2f;
+                float dy = curY - twoFingerStartY;
+                if (Math.abs(dy) > 18f) {
+                    twoFingerMoved = true;
+                    float scrollAmount = dy > 0 ? -1f : 1f;
+                    SDLActivity.onNativeMouse(0, MotionEvent.ACTION_SCROLL, 0f, scrollAmount);
+                    twoFingerStartY = curY;
+                }
+                return true;
+            } else if (action == MotionEvent.ACTION_POINTER_UP) {
+                long elapsed = System.currentTimeMillis() - twoFingerDownTime;
+                if (!twoFingerMoved && elapsed < 350) {
+                    int toolType = event.getToolType(0);
+                    float x = sdlActivity.isRelativeMode(toolType) ? 0f : event.getX(0);
+                    float y = sdlActivity.isRelativeMode(toolType) ? 0f : event.getY(0);
+                    sdlActivity.sendMouseEvent(Config.SDL_MOUSE_RIGHT, MotionEvent.ACTION_DOWN, toolType, x, y);
+                    sdlActivity.sendMouseEvent(Config.SDL_MOUSE_RIGHT, MotionEvent.ACTION_UP, toolType, x, y);
+                }
+                return true;
+            }
+        }
+
         mouseState.x = event.getX();
         mouseState.y = event.getY();
 
@@ -105,8 +141,9 @@ public class LimboSDLSurface extends SDLActivity.ExSDLSurface
             float nx = x;
             float ny = y;
             if (sdlActivity.isRelativeMode(toolType)) {
-                nx = (x - mouseState.old_x);
-                ny = (y - mouseState.old_y);
+                float sensitivity = LimboSettingsManager.getTrackpadSensitivity(sdlActivity);
+                nx = (x - mouseState.old_x) * sensitivity;
+                ny = (y - mouseState.old_y) * sensitivity;
             }
             sdlActivity.sendMouseEvent(0, MotionEvent.ACTION_MOVE, toolType, nx, ny);
 

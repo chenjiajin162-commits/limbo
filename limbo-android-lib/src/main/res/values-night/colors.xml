@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="md_theme_primary">#B4C5FF</color>
+    <color name="md_theme_onPrimary">#002A78</color>
+    <color name="md_theme_primaryContainer">#003EA8</color>
+    <color name="md_theme_onPrimaryContainer">#DBE4FF</color>
+
+    <color name="md_theme_secondary">#BCC7DC</color>
+    <color name="md_theme_onSecondary">#263141</color>
+    <color name="md_theme_secondaryContainer">#3C4758</color>
+    <color name="md_theme_onSecondaryContainer">#D8E3F8</color>
+
+    <color name="md_theme_tertiary">#53DBC9</color>
+    <color name="md_theme_onTertiary">#003731</color>
+    <color name="md_theme_tertiaryContainer">#005048</color>
+    <color name="md_theme_onTertiaryContainer">#74F8E5</color>
+
+    <color name="md_theme_error">#FFB4AB</color>
+    <color name="md_theme_onError">#690005</color>
+    <color name="md_theme_errorContainer">#93000A</color>
+    <color name="md_theme_onErrorContainer">#FFDAD6</color>
+
+    <color name="md_theme_background">#111318</color>
+    <color name="md_theme_onBackground">#E2E2E9</color>
+    <color name="md_theme_surface">#111318</color>
+    <color name="md_theme_onSurface">#E2E2E9</color>
+    <color name="md_theme_surfaceVariant">#44474F</color>
+    <color name="md_theme_onSurfaceVariant">#C4C6D0</color>
+    <color name="md_theme_surfaceContainer">#1D2026</color>
+    <color name="md_theme_surfaceContainerHigh">#282B32</color>
+    <color name="md_theme_outline">#8E9099</color>
+    <color name="md_theme_outlineVariant">#44474F</color>
+
+    <color name="limbo_status_running">#4ADE80</color>
+    <color name="limbo_status_paused">#FBBF24</color>
+    <color name="limbo_status_stopped">#94A3B8</color>
+</resources>

@@ -954,6 +954,50 @@ public class LimboActivity extends AppCompatActivity
         restore();
         setupListeners();
         addGenericOperatingSystems();
+        setupModernQuickActions();
+        requestNotificationPermissionIfNeeded();
+    }
+
+    private void requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            if (checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 3001);
+            }
+        }
+    }
+
+    private void setupModernQuickActions() {
+        View btnTemplates = findViewById(R.id.btnTemplates);
+        if (btnTemplates != null) {
+            btnTemplates.setOnClickListener(v ->
+                    com.max2idea.android.limbo.ui.VmTemplateDialog.show(this, machineName -> {
+                        populateMachines(machineName);
+                        loadMachine();
+                    }));
+        }
+
+        View btnSnapshots = findViewById(R.id.btnSnapshots);
+        if (btnSnapshots != null) {
+            btnSnapshots.setOnClickListener(v ->
+                    com.max2idea.android.limbo.ui.SnapshotManagerDialog.show(this));
+        }
+
+        View btnPortForward = findViewById(R.id.btnPortForward);
+        if (btnPortForward != null) {
+            btnPortForward.setOnClickListener(v ->
+                    com.max2idea.android.limbo.ui.PortForwardDialog.show(this, hostFwdString -> {
+                        if (mHOSTFWD != null) {
+                            mHOSTFWD.setText(hostFwdString);
+                        }
+                    }));
+        }
+
+        View btnMonitor = findViewById(R.id.btnMonitor);
+        if (btnMonitor != null) {
+            btnMonitor.setOnClickListener(v ->
+                    com.max2idea.android.limbo.ui.VmMonitorDialog.show(this));
+        }
     }
 
     private void setupAppEnvironment() {

@@ -141,7 +141,7 @@ public class Machine extends Observable {
     }
 
     void setCpu(String cpu) {
-        if (!this.cpu.equals(cpu)) {
+        if (this.cpu == null || !this.cpu.equals(cpu)) {
             this.cpu = cpu;
             setChanged();
             notifyChanged(MachineProperty.CPU, cpu);

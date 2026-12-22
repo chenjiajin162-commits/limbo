@@ -543,6 +543,10 @@ public class LimboSDLActivity extends SDLActivity
         mGap = (View) findViewById(R.id.gap);
         updateLayout(getResources().getConfiguration().orientation);
 
+        RelativeLayout topLayout = findViewById(R.id.top_layout);
+        if (topLayout != null) {
+            new com.max2idea.android.limbo.ui.VirtualControlOverlay(this, topLayout);
+        }
     }
 
     private void setupKeyMapManager() {

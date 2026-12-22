@@ -1,33 +1,88 @@
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <PreferenceCategory android:title="Files">
+    <PreferenceCategory
+        android:title="Appearance &amp; Theme"
+        app:iconSpaceReserved="false">
+        <ListPreference
+            android:defaultValue="system"
+            android:entries="@array/themeModeLabels"
+            android:entryValues="@array/themeModeValues"
+            android:key="themeMode"
+            android:summary="Choose Light, Dark, or follow system theme"
+            android:title="Theme Mode"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="dynamicColors"
+            android:summary="Use Material You wallpaper colors on Android 12+"
+            android:title="Material You Dynamic Colors"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="Files"
+        app:iconSpaceReserved="false">
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="EnableLegacyFileManager"
             android:summary="@string/EnableLegacyFileManagerSummary"
-            android:title="@string/EnableLegacyFileManager" />
+            android:title="@string/EnableLegacyFileManager"
+            app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="Screen">
+    <PreferenceCategory
+        android:title="Screen &amp; Input"
+        app:iconSpaceReserved="false">
         <ListPreference
             android:defaultValue="0"
             android:entries="@array/orientationLabels"
             android:entryValues="@array/orientationValues"
             android:key="orientationPref"
             android:summary="@string/orientation"
-            android:title="@string/orientation" />
+            android:title="@string/orientation"
+            app:iconSpaceReserved="false" />
+
+        <ListPreference
+            android:defaultValue="fit"
+            android:entries="@array/displayScaleLabels"
+            android:entryValues="@array/displayScaleValues"
+            android:key="displayScaleMode"
+            android:summary="How the VM display fits the screen"
+            android:title="Display Scaling Mode"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="showFloatingOsd"
+            android:summary="Show quick-access floating control pill during emulation"
+            android:title="Floating Quick Control Bar"
+            app:iconSpaceReserved="false" />
+
+        <ListPreference
+            android:defaultValue="100"
+            android:entries="@array/trackpadSensitivityLabels"
+            android:entryValues="@array/trackpadSensitivityValues"
+            android:key="trackpadSensitivity"
+            android:summary="Adjust cursor speed in Trackpad mode"
+            android:title="Trackpad Sensitivity"
+            app:iconSpaceReserved="false" />
 
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="AlwaysShowMenuToolbar"
             android:summary="@string/AlwaysShowToolbar"
-            android:title="@string/AlwaysToolbar" />
+            android:title="@string/AlwaysToolbar"
+            app:iconSpaceReserved="false" />
 
         <CheckBoxPreference
             android:defaultValue="true"
             android:key="ShowFullscreen"
             android:summary="Show Fullscreen"
-            android:title="Fullscreen" />
+            android:title="Fullscreen"
+            app:iconSpaceReserved="false" />
 
         <ListPreference
             android:defaultValue="3"
@@ -35,13 +90,15 @@
             android:entryValues="@array/keyMapperValues"
             android:key="keyMapperSize"
             android:summary="@string/KeyMapperButtonLayout"
-            android:title="@string/KeyMapperLayout" />
+            android:title="@string/KeyMapperLayout"
+            app:iconSpaceReserved="false" />
 
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="preventMouseOutOfBounds"
             android:summary="@string/PreventMouseDescr"
-            android:title="@string/PreventMouseOutOfBounds" />
+            android:title="@string/PreventMouseOutOfBounds"
+            app:iconSpaceReserved="false" />
 
         <ListPreference
             android:defaultValue="100"
@@ -49,7 +106,8 @@
             android:entryValues="@array/keyPressDelayValues"
             android:key="keyPressDelay"
             android:summary="@string/keyPressDelaySummary"
-            android:title="@string/keyPressDelay" />
+            android:title="@string/keyPressDelay"
+            app:iconSpaceReserved="false" />
 
         <ListPreference
             android:defaultValue="100"
@@ -57,71 +115,88 @@
             android:entryValues="@array/mouseButtonDelayValues"
             android:key="mousePressDelay"
             android:summary="@string/mouseButtonDelaySummary"
-            android:title="@string/mouseButtonDelay" />
-
+            android:title="@string/mouseButtonDelay"
+            app:iconSpaceReserved="false" />
     </PreferenceCategory>
-    <PreferenceCategory android:title="Advanced">
+
+    <PreferenceCategory
+        android:title="Advanced"
+        app:iconSpaceReserved="false">
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="HighPrio"
             android:summary="@string/RunVMThreadHighPriority"
-            android:title="@string/HighPriority" />
+            android:title="@string/HighPriority"
+            app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="QMP">
+    <PreferenceCategory
+        android:title="QMP"
+        app:iconSpaceReserved="false">
         <CheckBoxPreference
             android:defaultValue="true"
             android:key="enableQMP"
             android:summary="@string/EnableQMPServerSummary"
-            android:title="@string/EnableQMPServer" />
+            android:title="@string/EnableQMPServer"
+            app:iconSpaceReserved="false" />
 
         <CheckBoxPreference
             android:defaultValue="false"
             android:dependency="enableQMP"
             android:key="enableExternalQMP"
             android:summary="@string/AllowExternalQMPConnectionsSummary"
-            android:title="@string/AllowExternalQMPConnections" />
-
+            android:title="@string/AllowExternalQMPConnections"
+            app:iconSpaceReserved="false" />
     </PreferenceCategory>
-    <PreferenceCategory android:title="VNC">
 
+    <PreferenceCategory
+        android:title="VNC"
+        app:iconSpaceReserved="false">
         <CheckBoxPreference
             android:defaultValue="false"
             android:dependency="enableQMP"
             android:key="enableVNCPassword"
             android:summary="@string/EnableVNCPassword"
-            android:title="@string/EnableVNCPassword" />
+            android:title="@string/EnableVNCPassword"
+            app:iconSpaceReserved="false" />
 
         <Preference
             android:dependency="enableVNCPassword"
             android:key="vncPass"
             android:summary="@string/SetVNCPassword"
-            android:title="@string/SetVNCPassword" />
+            android:title="@string/SetVNCPassword"
+            app:iconSpaceReserved="false" />
 
         <CheckBoxPreference
             android:defaultValue="false"
             android:dependency="enableQMP"
             android:key="enableExternalVNC"
             android:summary="@string/AllowExternalVNCSummary"
-            android:title="@string/AllowExternalVNCConnections" />
-
+            android:title="@string/AllowExternalVNCConnections"
+            app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="Disk">
+    <PreferenceCategory
+        android:title="Disk"
+        app:iconSpaceReserved="false">
         <ListPreference
             android:defaultValue="@string/Default"
             android:entries="@array/diskCacheLabels"
             android:entryValues="@array/diskCacheValues"
             android:key="diskCachePref"
             android:summary="@string/diskCacheSummary"
-            android:title="@string/diskCache" />
+            android:title="@string/diskCache"
+            app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="Fixes">
+    <PreferenceCategory
+        android:title="Fixes"
+        app:iconSpaceReserved="false">
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="ignoreBreakpointInvalidation"
             android:summary="@string/IgnoreBreakpointInvalidationSummary"
-            android:title="@string/IgnoreBreakpointInvalidation" />
+            android:title="@string/IgnoreBreakpointInvalidation"
+            app:iconSpaceReserved="false" />
     </PreferenceCategory>
 </PreferenceScreen>

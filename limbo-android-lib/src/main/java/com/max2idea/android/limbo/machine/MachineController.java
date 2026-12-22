@@ -123,12 +123,12 @@ public class MachineController {
     }
 
     private void notifyMachineStatusChangeListeners(Machine machine, MachineStatus status, Object o) {
-        for (OnMachineStatusChangeListener listener : onMachineStatusChangeListeners)
+        for (OnMachineStatusChangeListener listener : new ArrayList<>(onMachineStatusChangeListeners))
             listener.onMachineStatusChanged(machine, status, o);
     }
 
     private void notifyEventListeners(Event status, Object o) {
-        for (OnEventListener listener : onEventListeners)
+        for (OnEventListener listener : new ArrayList<>(onEventListeners))
             listener.onEvent(machine, status, o);
     }
 

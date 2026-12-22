@@ -56,7 +56,7 @@ public class LimboApplication extends Application {
 
     public static void setupEnv(Context context) {
         try {
-            PackageInfo packageInfo = context.getPackageManager().getPackageInfo(context.getClass().getPackage().getName(),
+            PackageInfo packageInfo = context.getPackageManager().getPackageInfo(context.getPackageName(),
                     PackageManager.GET_META_DATA);
             limboVersion = packageInfo.versionCode;
             limboVersionString = packageInfo.versionName;
@@ -79,7 +79,7 @@ public class LimboApplication extends Application {
     public static String getUserId(Context context) {
         String userid = "None";
         try {
-            ApplicationInfo appInfo = context.getPackageManager().getApplicationInfo(context.getClass().getPackage().getName(),
+            ApplicationInfo appInfo = context.getPackageManager().getApplicationInfo(context.getPackageName(),
                     PackageManager.GET_META_DATA);
             userid = appInfo.uid + "";
         } catch (PackageManager.NameNotFoundException e) {
@@ -175,6 +175,8 @@ public class LimboApplication extends Application {
         } catch (Throwable ignore) {
             // ignored
         }
+        com.max2idea.android.limbo.ui.ThemeHelper.applyNightMode(this);
+        com.max2idea.android.limbo.ui.ThemeHelper.applyDynamicColors(this);
         MachineOpenHelper.initialize(this);
         FavOpenHelper.initialize(this);
         setupFolders();

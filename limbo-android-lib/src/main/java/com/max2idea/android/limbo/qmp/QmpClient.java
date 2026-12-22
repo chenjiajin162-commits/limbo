@@ -83,6 +83,8 @@ public class QmpClient {
 					in.close();
 				if (pingSocket != null)
 					pingSocket.close();
+				if (localSocket != null)
+					localSocket.close();
 			} catch (IOException e) {
 				e.printStackTrace();
 			}
@@ -252,5 +254,45 @@ public class QmpClient {
 
 	public static String getStateCommand() {
 		return "{ \"execute\": \"query-status\" }";
+	}
+
+	public static String getQueryBlockCommand() {
+		return "{ \"execute\": \"query-block\" }";
+	}
+
+	public static String getHumanMonitorCommand(String commandLine) {
+		String escaped = commandLine == null ? "" : commandLine.replace("\\", "\\\\").replace("\"", "\\\"");
+		return "{ \"execute\": \"human-monitor-command\", \"arguments\": { \"command-line\": \"" + escaped + "\" } }";
+	}
+
+	public static String saveSnapshot(String tag) {
+		return sendCommand(getHumanMonitorCommand("savevm " + sanitizeTag(tag)));
+	}
+
+	public static String loadSnapshot(String tag) {
+		return sendCommand(getHumanMonitorCommand("loadvm " + sanitizeTag(tag)));
+	}
+
+	public static String deleteSnapshot(String tag) {
+		return sendCommand(getHumanMonitorCommand("delvm " + sanitizeTag(tag)));
+	}
+
+	public static String listSnapshots() {
+		return sendCommand(getHumanMonitorCommand("info snapshots"));
+	}
+
+	public static String sendKeyCombo(String... qcodes) {
+		StringBuilder keysJson = new StringBuilder("[");
+		for (int i = 0; i < qcodes.length; i++) {
+			if (i > 0) keysJson.append(",");
+			keysJson.append("{\"type\":\"qcode\",\"data\":\"").append(qcodes[i]).append("\"}");
+		}
+		keysJson.append("]");
+		return sendCommand("{ \"execute\": \"send-key\", \"arguments\": { \"keys\": " + keysJson + " } }");
+	}
+
+	private static String sanitizeTag(String tag) {
+		if (tag == null) return "snap";
+		return tag.replaceAll("[^a-zA-Z0-9_.-]", "_");
 	}
 }
