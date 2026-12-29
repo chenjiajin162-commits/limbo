@@ -110,8 +110,14 @@ public class VirtualControlOverlay {
         TextView btnSnap = createChipButton("Snapshots", false);
         btnSnap.setOnClickListener(v -> SnapshotManagerDialog.show(activity));
 
+        OsdProfileManager profileManager = new OsdProfileManager(activity);
+        rootOverlay.setAlpha(profileManager.getOpacity());
+
         TextView btnMon = createChipButton("Monitor", false);
         btnMon.setOnClickListener(v -> VmMonitorDialog.show(activity));
+
+        TextView btnAdvisor = createChipButton("Advisor", false);
+        btnAdvisor.setOnClickListener(v -> PerformanceAdvisorDialog.show(activity, null, null));
 
         quickBar.addView(btnKbd);
         quickBar.addView(btnPcKeys);
@@ -119,6 +125,7 @@ public class VirtualControlOverlay {
         quickBar.addView(btnScaleMode);
         quickBar.addView(btnSnap);
         quickBar.addView(btnMon);
+        quickBar.addView(btnAdvisor);
 
         HorizontalScrollView quickScroll = new HorizontalScrollView(activity);
         quickScroll.setHorizontalScrollBarEnabled(false);
