@@ -225,11 +225,11 @@ public class QmpClient {
     }
 
     public static String getEjectDeviceCommand(String dev) {
-        return "{ \"execute\": \"eject\", \"arguments\": { \"device\": \""+ dev +"\" } }";
+        return QmpCommandBuilder.ejectDevice(dev);
     }
 
     public static String getChangeDeviceCommand(String dev, String value) {
-        return "{ \"execute\": \"change\", \"arguments\": { \"device\": \""+dev+"\", \"target\": \"" + value + "\" } }";
+        return QmpCommandBuilder.changeMedium(dev, value);
     }
 
     public static String getQueryMigrationCommand() {
@@ -237,23 +237,23 @@ public class QmpClient {
 	}
 
 	public static String getStopVMCommand() {
-		return "{ \"execute\": \"stop\" }";
+		return QmpCommandBuilder.pause();
 	}
 
 	public static String getContinueVMCommand() {
-		return "{ \"execute\": \"cont\" }";
+		return QmpCommandBuilder.resume();
 	}
 
 	public static String getPowerDownCommand() {
-		return "{ \"execute\": \"system_powerdown\" }";
+		return QmpCommandBuilder.powerDown();
 	}
 
 	public static String getResetCommand() {
-		return "{ \"execute\": \"system_reset\" }";
+		return QmpCommandBuilder.reset();
 	}
 
 	public static String getStateCommand() {
-		return "{ \"execute\": \"query-status\" }";
+		return QmpCommandBuilder.queryStatus();
 	}
 
 	public static String getQueryBlockCommand() {
@@ -261,34 +261,27 @@ public class QmpClient {
 	}
 
 	public static String getHumanMonitorCommand(String commandLine) {
-		String escaped = commandLine == null ? "" : commandLine.replace("\\", "\\\\").replace("\"", "\\\"");
-		return "{ \"execute\": \"human-monitor-command\", \"arguments\": { \"command-line\": \"" + escaped + "\" } }";
+		return QmpCommandBuilder.humanMonitorCommand(commandLine);
 	}
 
 	public static String saveSnapshot(String tag) {
-		return sendCommand(getHumanMonitorCommand("savevm " + sanitizeTag(tag)));
+		return sendCommand(QmpCommandBuilder.saveSnapshot(sanitizeTag(tag)));
 	}
 
 	public static String loadSnapshot(String tag) {
-		return sendCommand(getHumanMonitorCommand("loadvm " + sanitizeTag(tag)));
+		return sendCommand(QmpCommandBuilder.loadSnapshot(sanitizeTag(tag)));
 	}
 
 	public static String deleteSnapshot(String tag) {
-		return sendCommand(getHumanMonitorCommand("delvm " + sanitizeTag(tag)));
+		return sendCommand(QmpCommandBuilder.deleteSnapshot(sanitizeTag(tag)));
 	}
 
 	public static String listSnapshots() {
-		return sendCommand(getHumanMonitorCommand("info snapshots"));
+		return sendCommand(QmpCommandBuilder.listSnapshots());
 	}
 
 	public static String sendKeyCombo(String... qcodes) {
-		StringBuilder keysJson = new StringBuilder("[");
-		for (int i = 0; i < qcodes.length; i++) {
-			if (i > 0) keysJson.append(",");
-			keysJson.append("{\"type\":\"qcode\",\"data\":\"").append(qcodes[i]).append("\"}");
-		}
-		keysJson.append("]");
-		return sendCommand("{ \"execute\": \"send-key\", \"arguments\": { \"keys\": " + keysJson + " } }");
+		return sendCommand(QmpCommandBuilder.sendKeyCombo(qcodes));
 	}
 
 	private static String sanitizeTag(String tag) {
