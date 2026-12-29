@@ -34,6 +34,12 @@ android {
         abortOnError false
         disable 'MissingTranslation'
     }
+
+    publishing {
+        singleVariant('release') {
+            withSourcesJar()
+        }
+    }
 }
 
 dependencies {
