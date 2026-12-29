@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Package version to publish (e.g. 7.0.0-alpha.1)'
+        description: 'Package version to publish (e.g. 7.0.0)'
         required: false
-        default: '7.0.0-alpha.1'
+        default: '7.0.0'
 
 permissions:
   contents: read
@@ -43,7 +43,7 @@ jobs:
           if [ "${{ github.event_name }}" = "release" ]; then
             VERSION="${GITHUB_REF_NAME#v}"
           else
-            VERSION="${{ github.event.inputs.version || '7.0.0-alpha.1' }}"
+            VERSION="${{ github.event.inputs.version || '7.0.0' }}"
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 

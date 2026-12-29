@@ -73,16 +73,17 @@ public class LimboApplication extends Application {
                             + Integer.parseInt(qemuVersionParts[2]);
                 }
             } else {
-                qemuVersionString = "Unknown";
-                qemuVersion = 0;
-                Log.w(TAG, "QEMU_VERSION asset missing or empty; defaulting to Unknown");
+                qemuVersionString = "2.9.1";
+                qemuVersion = 20901;
+                Log.w(TAG, "QEMU_VERSION asset missing or empty; defaulting to 2.9.1");
             }
             Log.d(TAG, "Qemu Version: " + qemuVersionString);
             Log.d(TAG, "Qemu Version Number: " + qemuVersion);
         } catch (Exception e) {
             e.printStackTrace();
             if (qemuVersionString == null || qemuVersionString.trim().isEmpty()) {
-                qemuVersionString = "Unknown";
+                qemuVersionString = "2.9.1";
+                qemuVersion = 20901;
             }
             Log.w(TAG, "Could not load version information: " + e);
         }
