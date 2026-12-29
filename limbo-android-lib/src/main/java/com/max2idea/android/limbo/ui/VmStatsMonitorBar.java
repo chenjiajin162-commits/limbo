@@ -86,7 +86,7 @@ public final class VmStatsMonitorBar {
     private void updateStats() {
         String qemuVer = LimboApplication.getQemuVersionString();
         if (qemuVer == null || qemuVer.isEmpty()) {
-            qemuVer = "2.9.1";
+            qemuVer = "5.1.0";
         }
         long usedMb = 0;
         long totalMb = 0;
