@@ -1000,6 +1000,87 @@ public class LimboActivity extends AppCompatActivity
         }
     }
 
+    public void showVmDashboardDialog() {
+        androidx.recyclerview.widget.RecyclerView recyclerView =
+                new androidx.recyclerview.widget.RecyclerView(this);
+        recyclerView.setLayoutManager(new androidx.recyclerview.widget.LinearLayoutManager(this));
+
+        com.max2idea.android.limbo.ui.VmDashboardAdapter adapter =
+                new com.max2idea.android.limbo.ui.VmDashboardAdapter(
+                        new com.max2idea.android.limbo.ui.VmDashboardAdapter.OnVmActionListener() {
+                            @Override
+                            public void onQuickLaunch(
+                                    com.max2idea.android.limbo.ui.VmDashboardAdapter.VmCardItem item) {
+                                populateMachines(item.name);
+                                loadMachine();
+                            }
+
+                            @Override
+                            public void onConfigure(
+                                    com.max2idea.android.limbo.ui.VmDashboardAdapter.VmCardItem item) {
+                                populateMachines(item.name);
+                                loadMachine();
+                            }
+
+                            @Override
+                            public void onSnapshots(
+                                    com.max2idea.android.limbo.ui.VmDashboardAdapter.VmCardItem item) {
+                                com.max2idea.android.limbo.ui.SnapshotManagerDialog.show(LimboActivity.this);
+                            }
+                        });
+
+        java.util.List<com.max2idea.android.limbo.ui.VmDashboardAdapter.VmCardItem> cards =
+                new java.util.ArrayList<>();
+        if (mMachine != null && mMachine.getSelectedItem() != null) {
+            String currentName = mMachine.getSelectedItem().toString();
+            String arch = mArch != null && mArch.getSelectedItem() != null
+                    ? mArch.getSelectedItem().toString() : "x86_64";
+            int ramMb = 512;
+            int cpuCores = 1;
+            if (mRamSize != null && mRamSize.getSelectedItem() != null) {
+                try {
+                    ramMb = Integer.parseInt(mRamSize.getSelectedItem().toString().replaceAll("[^0-9]", ""));
+                } catch (NumberFormatException ignored) {
+                }
+            }
+            if (mCPUNum != null && mCPUNum.getSelectedItem() != null) {
+                try {
+                    cpuCores = Integer.parseInt(mCPUNum.getSelectedItem().toString().replaceAll("[^0-9]", ""));
+                } catch (NumberFormatException ignored) {
+                }
+            }
+            cards.add(new com.max2idea.android.limbo.ui.VmDashboardAdapter.VmCardItem(
+                    currentName, currentName, arch, ramMb, cpuCores, false));
+        }
+        adapter.submitList(cards);
+        recyclerView.setAdapter(adapter);
+
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle("VM Dashboard")
+                .setView(recyclerView)
+                .setNeutralButton("Disk Wizard", (d, w) -> showDiskImageWizard())
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+    }
+
+    public void showDiskImageWizard() {
+        com.max2idea.android.limbo.ui.DiskImageWizardDialog.show(this,
+                new com.max2idea.android.limbo.ui.DiskImageWizardDialog.OnWizardActionListener() {
+                    @Override
+                    public void onCreateImage(
+                            com.max2idea.android.limbo.ui.DiskImageWizardDialog.DiskImageSpec spec) {
+                        android.widget.Toast.makeText(LimboActivity.this,
+                                "Ready to create " + spec.fileName + " (" + spec.sizeMb + " MB)",
+                                android.widget.Toast.LENGTH_SHORT).show();
+                    }
+
+                    @Override
+                    public void onImportViaSaf() {
+                        browse(FileType.CD);
+                    }
+                });
+    }
+
     private void setupAppEnvironment() {
         LimboApplication.setupEnv(this);
     }
