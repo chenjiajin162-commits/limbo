@@ -63,16 +63,28 @@ public class LimboApplication extends Application {
             Log.d(TAG, "Limbo Version: " + limboVersion);
             Log.d(TAG, "Limbo Version Code: " + limboVersionString);
 
-            qemuVersionString = FileUtils.LoadFile(context, "QEMU_VERSION", false);
-            String [] qemuVersionParts = qemuVersionString.trim().split("\\.");
-            qemuVersion = Integer.parseInt(qemuVersionParts[0]) * 10000
-                    + Integer.parseInt(qemuVersionParts[1]) * 100
-                    + Integer.parseInt(qemuVersionParts[2]);
+            String loadedQemuVersion = FileUtils.LoadFile(context, "QEMU_VERSION", false);
+            if (loadedQemuVersion != null && !loadedQemuVersion.trim().isEmpty()) {
+                qemuVersionString = loadedQemuVersion.trim();
+                String[] qemuVersionParts = qemuVersionString.split("\\.");
+                if (qemuVersionParts.length >= 3) {
+                    qemuVersion = Integer.parseInt(qemuVersionParts[0]) * 10000
+                            + Integer.parseInt(qemuVersionParts[1]) * 100
+                            + Integer.parseInt(qemuVersionParts[2]);
+                }
+            } else {
+                qemuVersionString = "Unknown";
+                qemuVersion = 0;
+                Log.w(TAG, "QEMU_VERSION asset missing or empty; defaulting to Unknown");
+            }
             Log.d(TAG, "Qemu Version: " + qemuVersionString);
             Log.d(TAG, "Qemu Version Number: " + qemuVersion);
         } catch (Exception e) {
             e.printStackTrace();
-            ToastUtils.toastShort(context, "Could not load version information: " + e);
+            if (qemuVersionString == null || qemuVersionString.trim().isEmpty()) {
+                qemuVersionString = "Unknown";
+            }
+            Log.w(TAG, "Could not load version information: " + e);
         }
     }
 
