@@ -1033,8 +1033,8 @@ public class LimboActivity extends AppCompatActivity
                 new java.util.ArrayList<>();
         if (mMachine != null && mMachine.getSelectedItem() != null) {
             String currentName = mMachine.getSelectedItem().toString();
-            String arch = mArch != null && mArch.getSelectedItem() != null
-                    ? mArch.getSelectedItem().toString() : "x86_64";
+            String arch = mCPU != null && mCPU.getSelectedItem() != null
+                    ? mCPU.getSelectedItem().toString() : "x86_64";
             int ramMb = 512;
             int cpuCores = 1;
             if (mRamSize != null && mRamSize.getSelectedItem() != null) {
@@ -1076,7 +1076,7 @@ public class LimboActivity extends AppCompatActivity
 
                     @Override
                     public void onImportViaSaf() {
-                        browse(FileType.CD);
+                        LimboFileManager.browse(LimboActivity.this, FileType.CDROM, Config.OPEN_IMAGE_FILE_REQUEST_CODE);
                     }
                 });
     }
